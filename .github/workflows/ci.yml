@@ -6,6 +6,13 @@ on:
       - main
   pull_request:
 
+# A Dependabot rebase pushes the same commit as both push and pull_request, and
+# each queues a full run on the single self-hosted runner. Group by branch name
+# on both event shapes and cancel the older run when a newer one arrives.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
